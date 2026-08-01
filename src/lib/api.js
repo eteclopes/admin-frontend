@@ -87,6 +87,7 @@ export const api = {
   get: (path, options) => rawRequest('GET', path, options),
   post: (path, body, options = {}) => rawRequest('POST', path, { ...options, body }),
   patch: (path, body, options = {}) => rawRequest('PATCH', path, { ...options, body }),
+  delete: (path, options = {}) => rawRequest('DELETE', path, options),
 };
 
 export function refreshAccessToken() {

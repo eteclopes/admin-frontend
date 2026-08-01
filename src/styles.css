@@ -132,6 +132,10 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .btn-secondary { color: #d3dfed; background: #15273b; border-color: var(--border-strong); }
 .btn-ghost { color: #a8b8ca; background: transparent; border-color: var(--border); }
 .btn-danger-soft { color: #ffadb2; background: rgba(255,127,135,.08); border-color: rgba(255,127,135,.18); }
+.btn-danger { color: #fff; background: #c83f49; border-color: #c83f49; }
+.btn-danger:hover:not(:disabled) { background: #ad303b; border-color: #ad303b; }
+.danger-action { margin-top: 4px; padding-top: 20px !important; border-top: 1px solid rgba(255,127,135,.22); }
+.danger-action strong { color: #ffadb2; }
 .btn-large { min-height: 50px; width: 100%; font-size: 13px; }
 .state-box { min-height: 170px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #aebed0; }
 .state-box.muted { color: var(--muted); }
