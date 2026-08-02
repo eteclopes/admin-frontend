@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
     setStatus('loading');
     try {
       await refreshAccessToken();
-      const { data } = await api.get('/auth/me');
+      const { data } = await api.get('/admin-auth/me');
       if (data.user?.role !== 'admin') throw new Error('ADMIN_REQUIRED');
       remember(true);
       setUser(data.user);
@@ -49,9 +49,9 @@ export function AuthProvider({ children }) {
     setStatus('loading');
     setError('');
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const { data } = await api.post('/admin-auth/login', { email, password });
       if (data.user?.role !== 'admin') {
-        await api.post('/auth/logout').catch(() => {});
+        await api.post('/admin-auth/logout').catch(() => {});
         throw new Error('ADMIN_REQUIRED');
       }
       setAccessToken(data.accessToken);
@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
   }, [clearSession]);
 
   const logout = useCallback(async () => {
-    try { await api.post('/auth/logout'); } catch { /* clear locally anyway */ }
+    try { await api.post('/admin-auth/logout'); } catch { /* clear locally anyway */ }
     clearSession();
   }, [clearSession]);
 

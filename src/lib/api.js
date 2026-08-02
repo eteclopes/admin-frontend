@@ -1,8 +1,9 @@
 import { getAccessToken, setAccessToken } from './tokenStore';
 
-const DEFAULT_API_URL = import.meta.env.PROD
-  ? 'https://financeiro2-8kgt.onrender.com/api'
-  : 'http://localhost:3333/api';
+const DEFAULT_API_URL = 'http://localhost:3333/api';
+if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+  throw new Error('VITE_API_URL é obrigatória no build de produção.');
+}
 
 function normalizeApiBaseURL(rawURL) {
   const normalized = String(rawURL || DEFAULT_API_URL).trim().replace(/\/+$/, '');
@@ -11,6 +12,13 @@ function normalizeApiBaseURL(rawURL) {
 
 const baseURL = normalizeApiBaseURL(import.meta.env.VITE_API_URL);
 let refreshPromise = null;
+
+async function withCrossTabRefreshLock(task) {
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request('financehub-admin-refresh', { mode: 'exclusive' }, task);
+  }
+  return task();
+}
 
 function buildURL(path, params) {
   const url = new URL(`${baseURL}${path.startsWith('/') ? path : `/${path}`}`);
@@ -34,7 +42,7 @@ function requestError(response, data) {
 }
 
 async function rawRequest(method, path, options = {}, retry = true) {
-  const authRoute = path.includes('/auth/');
+  const authRoute = path.includes('/admin-auth/');
   if (!authRoute && refreshPromise) {
     try { await refreshPromise; } catch { /* response below will handle auth */ }
   }
@@ -92,11 +100,11 @@ export const api = {
 
 export function refreshAccessToken() {
   if (!refreshPromise) {
-    refreshPromise = rawRequest('POST', '/auth/refresh', {}, false)
+    refreshPromise = withCrossTabRefreshLock(() => rawRequest('POST', '/admin-auth/refresh', {}, false)
       .then(({ data }) => {
         setAccessToken(data.accessToken);
         return data.accessToken;
-      })
+      }))
       .finally(() => { refreshPromise = null; });
   }
   return refreshPromise;
