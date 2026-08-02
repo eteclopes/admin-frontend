@@ -32,13 +32,12 @@ export default function UserDetailPage() {
   }
 
   async function deleteAccount() {
-    const confirmation = window.prompt(
-      `Esta ação excluirá permanentemente a conta e todos os dados vinculados.\n\nDigite o e-mail ${user.email} para confirmar:`
+    const confirmed = window.confirm(
+      `Excluir permanentemente a conta de ${user.name} (${user.email})?
+
+Todos os dados vinculados serão removidos e esta ação não poderá ser desfeita.`
     );
-    if (confirmation?.trim().toLowerCase() !== user.email.toLowerCase()) {
-      if (confirmation !== null) setError('O e-mail de confirmação não corresponde à conta.');
-      return;
-    }
+    if (!confirmed) return;
     setBusy('delete'); setNotice(''); setError('');
     try {
       await adminApi.deleteUser(user.id);
